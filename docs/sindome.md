@@ -4,8 +4,8 @@ See the [bug and traceback command reference](sindome-commands.md) and [compatib
 
 These tools require Sindome-specific server verbs and response formats. Select a profile by setting `moo-tools-config` in `.env`.
 
-- `config/sindome.tools.json` adds bug and traceback tools.
-- `config/sindome-compat.tools.json` adds the native inspection, source, and search commands used by clients of the 24-tool Sindome interface. For example, `show-json` takes `{"arg":"$time_utils"}` and `verb-data` takes an `arg` in `obj:verb` form. This profile needs no portable feature. To set the timeout for `run_moo_code_search` and `prop-search`, use `moo-code-search-timeout-ms` or `MOO_CODE_SEARCH_TIMEOUT_MS`. The default is 15000 ms.
+- `config/sindome.tools.json` adds bug, traceback and [native batch inspection tools](batch-inspection.md).
+- `config/sindome-compat.tools.json` includes those tools and adds native single-object inspection, source and search commands. For example, `show-json` takes `{"arg":"$time_utils"}` and `verb-data` takes an `arg` in `obj:verb` form. This profile needs no portable feature. To set the timeout for `run_moo_code_search` and `prop-search`, use `moo-code-search-timeout-ms` or `MOO_CODE_SEARCH_TIMEOUT_MS`. The default is 15000 ms.
 - `config/combined.tools.json` adds portable inspection, source, and search to the bug and traceback tools. Those portable tools require the MOO-side `@mcp` feature and use their own arguments and responses.
 
 Each profile includes the two core tools. Select one profile for each MCP process. The compatibility and portable profiles share tool names.

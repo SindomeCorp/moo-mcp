@@ -1,4 +1,4 @@
 {
   "version": 1,
-  "modules": ["../extensions/sindome.js"]
+  "modules": ["../extensions/sindome.js", "../extensions/sindome-batch.js"]
 }

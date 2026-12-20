@@ -1,6 +1,6 @@
-# Sindome bug and traceback command reference
+# Sindome commands
 
-Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This adds nine tools to the two [default tools](default-commands.md), for 11 total. These nine tools are also included in the [Sindome compatibility profile](sindome-compat-commands.md) (24 total) and the combined profile (25 total, including the [lab tools](toaststunt-llm-lab-commands.md)).
+Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This profile has 13 tools, including the two [default tools](default-commands.md), nine bug and traceback tools, and the native [batch inspection tools](batch-inspection.md) `verb_data_batch` and `object_data_batch`. The [Sindome compatibility profile](sindome-compat-commands.md) includes all 13 and adds 13 native inspection and search tools. The combined profile uses the nine bug and traceback tools with the [portable lab profile](toaststunt-llm-lab-commands.md), for 27 total.
 
 These tools require Sindome's server-side verbs, response formats, and an authorized development MOO bot account. They do not require the portable `@mcp` feature. See [Sindome account setup and operational notes](sindome.md). Profiles only expose client tools; they do not install MOO verbs.
 

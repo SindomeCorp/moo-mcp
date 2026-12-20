@@ -47,10 +47,10 @@ test('core catalog is generic; unavailable tools cannot be called', async () => 
   assert.equal(ctx.commands.length, 0);
 });
 
-test('the Sindome example loads only bug and traceback tools plus core', async () => {
+test('the Sindome example loads native batches, bugs, tracebacks and core', async () => {
   const ctx = context('{"ok":1,"bugs":[]}');
   const registry = await loadToolRegistry({ configPath: fileURLToPath(new URL('../config/sindome.tools.json.example', import.meta.url)), context: ctx });
-  assert.equal(registry.tools.length, 11);
+  assert.equal(registry.tools.length, 13);
   const result = await call(registry, 'bugs-json', { arg: 'open' });
   assert.equal(result.isError, false);
   assert.deepEqual(ctx.commands, ['@bugs-json open']);
@@ -129,7 +129,7 @@ test('local module paths resolve relative to configuration and module tools shar
 
 const profile = name => fileURLToPath(new URL(`../config/${name}.tools.json`, import.meta.url));
 
-test('independent profiles compose with the same tool names in either order', async t => {
+test('combined profile pairs Sindome bug tools with portable inspection exactly once', async t => {
   const ctx = context('{"ok":1,"verbs":[]}');
   ctx.mooSession.runCommandUntil = async (command, consume, timeout) => {
     ctx.commands.push(command);
@@ -143,32 +143,32 @@ test('independent profiles compose with the same tool names in either order', as
   };
 
   const lab = await loadToolRegistry({ configPath: profile('toaststunt-llm-lab'), context: ctx });
-  assert.equal(lab.tools.length, 16);
+  assert.equal(lab.tools.length, 18);
   assert.equal(payload(await call(lab, 'hello')).protocol, 1);
   await assert.rejects(call(lab, 'submit_bug'), /Unknown tool/);
 
   const sindome = await loadToolRegistry({ configPath: profile('sindome'), context: ctx });
-  assert.equal(sindome.tools.length, 11);
+  assert.equal(sindome.tools.length, 13);
   await assert.rejects(call(sindome, 'hello'), /Unknown tool/);
   await assert.rejects(call(sindome, 'verbs-json'), /Unknown tool/);
 
   const core = await loadToolRegistry({ context: ctx });
   const names = registry => registry.tools.map(tool => tool.name).sort();
-  assert.deepEqual(names(lab).filter(name => names(sindome).includes(name)), names(core));
+  assert.deepEqual(names(lab).filter(name => names(sindome).includes(name)),
+    [...names(core), "object_data_batch", "verb_data_batch"].sort());
   const expected = [...new Set([...names(lab), ...names(sindome)])].sort();
-  assert.equal(expected.length, 25);
+  assert.equal(expected.length, 27);
 
-  const reverse = await configFile(t, { version: 1, includes: [profile('toaststunt-llm-lab'), profile('sindome')] });
-  for (const configPath of [profile('combined'), reverse]) {
-    const combined = await loadToolRegistry({ configPath, context: ctx });
-    assert.deepEqual(names(combined), expected);
-    assert.equal((await call(combined, 'bugs-json', { arg: 'open' })).isError, false);
-    assert.equal(ctx.commands.at(-1), '@bugs-json open');
-    assert.deepEqual(payload(await call(combined, 'verbs-json', { object: '#1' })).params, { object: '#1' });
-    await call(combined, 'search-json', { name: 'café' });
-    assert.match(ctx.commands.at(-1), /caf\\u00e9/);
-    assert.equal((await call(combined, 'verbs-json', { arg: '#1' })).isError, true);
-  }
+  const overlap = await configFile(t, { version: 1, includes: [profile('toaststunt-llm-lab'), profile('sindome')] });
+  await assert.rejects(loadToolRegistry({ configPath: overlap, context: ctx }), /Duplicate tool name/);
+  const combined = await loadToolRegistry({ configPath: profile('combined'), context: ctx });
+  assert.deepEqual(names(combined), expected);
+  assert.equal((await call(combined, 'bugs-json', { arg: 'open' })).isError, false);
+  assert.equal(ctx.commands.at(-1), '@bugs-json open');
+  assert.deepEqual(payload(await call(combined, 'verbs-json', { object: '#1' })).params, { object: '#1' });
+  await call(combined, 'search-json', { name: 'café' });
+  assert.match(ctx.commands.at(-1), /caf\\u00e9/);
+  assert.equal((await call(combined, 'verbs-json', { arg: '#1' })).isError, true);
 });
 
 test('includes reject cycles and duplicate registrations', async t => {

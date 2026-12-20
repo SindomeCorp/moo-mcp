@@ -43,11 +43,14 @@ async function success(registry, name, args) {
   return payload(result);
 }
 
-test("compatibility profile matches all 24 deployed input schemas", async () => {
+test("compatibility profile retains all 24 deployed input schemas and adds native batches", async () => {
   const deployed = JSON.parse(await readFile(new URL("./fixtures/sindome-deployed-input-schemas.json", import.meta.url)));
   const registry = await loadToolRegistry({ configPath: profile("sindome-compat"), context: fixture() });
-  assert.equal(registry.tools.length, 24);
-  assert.deepEqual(Object.fromEntries(registry.tools.map(tool => [tool.name, tool.inputSchema])), deployed);
+  const { verb_data_batch, object_data_batch, ...original } =
+    Object.fromEntries(registry.tools.map(tool => [tool.name, tool.inputSchema]));
+  assert.deepEqual(original, deployed);
+  assert.equal(verb_data_batch.properties.include_vms.type, "boolean");
+  assert.deepEqual(object_data_batch.required, ["objects"]);
   await assert.rejects(call(registry, "hello"), /Unknown tool/);
 });
 
@@ -189,7 +192,7 @@ test("legacy validation and error shapes remain distinct", async () => {
   assert.equal(context.mooSession.retired, true);
 });
 
-test("portable profile still has 16 tools and no-argument hello", async () => {
+test("portable profile has 18 tools and no-argument hello", async () => {
   const context = fixture();
   context.mooSession.runCommandUntil = async (line, complete) => {
     const request = JSON.parse(line.slice("@mcp ".length));
@@ -197,7 +200,7 @@ test("portable profile still has 16 tools and no-argument hello", async () => {
     assert.equal(complete(`MOO-MCP ${JSON.stringify({id: request.id, ok: true, result: {protocol: 1}})}\n`).done, true);
   };
   const registry = await loadToolRegistry({ configPath: profile("toaststunt-llm-lab"), context });
-  assert.equal(registry.tools.length, 16);
+  assert.equal(registry.tools.length, 18);
   assert.deepEqual(await success(registry, "hello"), { protocol: 1 });
   assert.equal((await call(registry, "hello", { arg: "extra" })).isError, true);
   await assert.rejects(call(registry, "bugs-json"), /Unknown tool/);

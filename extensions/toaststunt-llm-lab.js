@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { batchDefinitions, checkBatchPage } from "../src/batch-tools.js";
 
 const prefix = "MOO-MCP ";
 
@@ -22,6 +23,7 @@ const selector = { object: objectRef, verb: { type: ["string", "integer"] },
   mode: { enum: ["local", "resolved"] } };
 const grep = { ...scan, pattern: string, match_type: { enum: ["simple", "regex"] } };
 const definitions = [
+  ...batchDefinitions(),
   ["hello", "Identify the attached feature and supported operations.", {}, []],
   ["verb-data", "Read a complete verb by local slot, alias, or callable name.", selector, ["object", "verb"]],
   ["get_moo_verb_source", "Return complete, unmodified verb source and metadata.", selector, ["object", "verb"]],
@@ -72,6 +74,7 @@ export function createTools({ config, mooSession }) {
     if (op === "hello" && packet.ok && data?.protocol !== 1) {
       throw new Error("Unsupported ToastStunt lab feature protocol.");
     }
+    if (packet.ok && (op === "verb_data_batch" || op === "object_data_batch")) checkBatchPage(data, args);
     if (op === "verb-data" && packet.ok) data.source.code = data.source.code_lines.join("\n");
     return { isError: !packet.ok, content: [{ type: "text", text: JSON.stringify(data) }] };
   }

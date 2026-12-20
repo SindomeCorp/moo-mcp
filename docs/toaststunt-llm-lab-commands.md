@@ -1,6 +1,6 @@
 # ToastStunt LLM Lab command reference
 
-Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 14 tools to the two [default tools](default-commands.md), for 16 total. The same 14 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 25 total.
+Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 16 tools to the two [default tools](default-commands.md), for 18 total. The same 16 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 27 total.
 
 The account must have version 1 of the lab's `@mcp` feature attached. See the [lab setup guide](toaststunt-llm-lab.md). Call `hello` first to identify the feature and its supported operations. This profile uses the portable feature; the similarly named [Sindome compatibility tools](sindome-compat-commands.md) use different arguments and responses.
 
@@ -21,6 +21,10 @@ Examples are JSON argument objects for the named MCP tool. Unknown arguments are
 | `cored_json` | None | `arg` (string) | List readable object-valued properties on `#0`, optionally passing an argument to the feature. | `{}` |
 
 Use a numbered local verb slot when aliases are ambiguous. Verb source responses include `source.code_lines` and a `source.code` string formed by joining those lines with newlines. Stored VMS comments remain in `code_lines`. When editing Sindome source through the combined profile, follow the [VMS preservation and save instructions](sindome.md#agent-instructions-for-verb-edits).
+
+## Batch inspection
+
+Read multiple verbs with `verb_data_batch` or selected properties and object summaries with `object_data_batch`. See [arguments, examples and pagination](batch-inspection.md).
 
 ## Search and find definitions
 
@@ -47,6 +51,6 @@ Use the returned cursor and offset to request further pages, retaining the origi
 
 ## Responses and failures
 
-Each call sends `@mcp` a JSON request with a unique ID and waits for the matching newline-terminated `MOO-MCP` response. The tool returns the packet's `result` as JSON text in MCP `content`, or its `error` with `isError: true`. It does not return the surrounding protocol packet. `hello` requires protocol version 1. The connector adds `source.code` to successful verb source results.
+Each call sends `@mcp` a JSON request with a unique ID and waits for the matching newline-terminated `MOO-MCP` response. The tool returns the packet's `result` as JSON text in MCP `content`, or its `error` with `isError: true`. It does not return the surrounding protocol packet. `hello` requires protocol version 1. The connector adds `source.code` to successful single-verb source results.
 
 The ASCII-escaped request payload must fit within 8192 characters. Response wait uses `moo-search-timeout-ms` (default 15000 ms). Account permissions still control what the feature can read. See [Runtime behavior](../README.md#runtime-behavior) for queueing, cancellation, and connection failures.
