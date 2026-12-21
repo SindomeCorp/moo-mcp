@@ -1,3 +1,4 @@
+import { graphTools } from "./code-graph.js";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -67,7 +68,7 @@ function configuredTool(definition, context) {
 
 // Module paths are local and resolved relative to the configuration file.
 // Modules execute trusted operator code; client tool arguments never select a module.
-export async function loadToolRegistry({ configPath, context }) {
+export async function loadToolRegistry({ configPath, context, graph }) {
   const registrations = new Map();
   const add = (tool, call) => {
     if (!tool || typeof tool.name !== "string" || !/^[A-Za-z0-9_.-]{1,128}$/.test(tool.name) || typeof tool.description !== "string" ||
@@ -115,6 +116,7 @@ export async function loadToolRegistry({ configPath, context }) {
   }
 
   addModule(createTools(context));
+  if (graph) addModule(graphTools(graph));
   if (configPath !== undefined) await loadConfig(configPath);
   return {
     tools: [...registrations.values()].map(entry => entry.tool),

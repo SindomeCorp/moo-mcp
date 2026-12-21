@@ -45,6 +45,24 @@ To connect to two different MOOs, run a server instance for each with its own cr
 
 For your own MOO commands or a different mix of tools, see [Custom configurations](#custom-configurations).
 
+### Optional remote code graph
+
+Any profile can use a separate [moo-code-graph service](https://github.com/SindomeCorp/moo-code-graph#sqlite-queries-and-remote-api). On the graph host generate a key once with `node dist/cli.js keygen --out /private/path/graph.key` and start `serve api` with that key. Provision a private copy of the key on the MCP host. Add the following to the MCP environment and restart the process.
+
+```dotenv
+MOO_CODE_GRAPH_URL=https://graph.example.org
+MOO_CODE_GRAPH_API_KEY_FILE=/private/path/graph.key
+```
+
+Supply the base URL without `/v1`. You can use `MOO_CODE_GRAPH_API_KEY` instead of the key file. A remote endpoint requires HTTPS. Loopback HTTP is supported for a local server or SSH tunnel. Leave all three variables unset to disable these tools. Invalid or incomplete configuration fails at startup. Graph availability is checked when a tool runs.
+
+- `code_graph_status` returns snapshot freshness and coverage.
+- `find_verb_callers` accepts `{"target":"$string_utils:trim","include_unresolved":true}`.
+- `find_verb_dependencies` accepts `{"target":"#20:0","include_source":true}`.
+- `find_object_references` accepts `{"target":"$string_utils"}` or a numbered object.
+
+Use zero-based graph IDs for numeric verb targets. Lines and MOO slots are one-based. For another page pass `next_offset` as `offset` and `snapshot.exported_at` as `exported_at`. Stop at a null offset. Confirm the checkpoint time and verify live source before editing. Every client of a shared MCP process can use its graph key, including to read source lines. Only enable this for authorized clients.
+
 ### 3. Start the server and connect Codex
 
 Choose [Codex-launched stdio](#codex-launched-stdio) for a server Codex starts on demand. Choose [shared local HTTP](#shared-local-http) for one running server that multiple local clients can use.

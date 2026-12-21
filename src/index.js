@@ -1,3 +1,4 @@
+import { graphConfig } from "./code-graph.js";
 import { loadToolRegistry } from "./tool-registry.js";
 import fs from "node:fs";
 import { sanitizeLogInfo } from "./sanitized-log.js";
@@ -176,6 +177,7 @@ const mooSession = new MooTelnetSession({
 });
 
 const registry = await loadToolRegistry({
+  graph: await graphConfig(process.env),
   configPath: readEnv(["moo-tools-config", "MOO_TOOLS_CONFIG"]),
   context: { config, mooSession, logger: baseLogger }
 });

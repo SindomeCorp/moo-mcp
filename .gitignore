@@ -72,3 +72,6 @@ Thumbs.db
 
 # Machine-local Supervisor configuration
 /moo-mcp.local.conf
+
+# Local graph API credentials
+*.key
