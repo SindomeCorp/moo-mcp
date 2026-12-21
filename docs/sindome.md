@@ -94,49 +94,9 @@ url = "http://127.0.0.1:1337/mcp"
 
 4. Restart Codex from the `moo-codex` repo so it picks up the updated MCP config.
 
-## Running in `http_shared` Mode with `supervisord`
+## Running in `http_shared` Mode with Supervisor
 
-Use this if you want `moo-mcp` to start on boot and auto-restart if it exits.
-
-1. In `./.env`, make sure shared HTTP mode is enabled:
-
-```ini
-mcp-mode=http_shared
-mcp-http-host=127.0.0.1
-mcp-http-port=1337
-```
-
-2. Review `./moo-mcp.conf` and verify:
-- `command` points to your Node binary (for example, from `which node`).
-- `directory` points to your local `moo-mcp` path.
-
-3. Symlink the included Supervisor config into `conf.d`:
-
-```bash
-sudo ln -sf /opt/moo-mcp/moo-mcp.conf /etc/supervisor/conf.d/moo-mcp.conf
-```
-
-4. Reload Supervisor and start the service:
-
-```bash
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start moo-mcp
-```
-
-Common commands:
-
-```bash
-sudo supervisorctl status moo-mcp
-sudo supervisorctl restart moo-mcp
-sudo supervisorctl stop moo-mcp
-```
-
-Logs:
-
-- App log: `./logs/mcp.log`
-- Supervisor stdout: `./logs/supervisor-moo-mcp.out.log`
-- Supervisor stderr: `./logs/supervisor-moo-mcp.err.log`
+Follow the shared [Supervisor setup](supervisor.md), including editing the local configuration's Node, working-directory and log paths before installing it. Use `config/sindome-compat.tools.json` in `.env` for the existing Sindome inspection interface, and keep your client or tunnel port consistent with the server.
 
 ## Codex Integration
 

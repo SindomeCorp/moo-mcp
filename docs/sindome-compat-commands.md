@@ -29,6 +29,8 @@ Omitting `arg` for a definition lookup sends the command without an argument, pr
 
 `verb-data` returns `{"error":false,"arg":"...","verb_info":{...}}`, enriching `verb_info.source.code` from `verb_info.source.code_lines` when present. Its `arg` accepts `:` or `::` separators and non-empty verb specifications, including quoted names, such as `{"arg":"#1234::\"_example\""}`.
 
+`cored_json` accepts the current `{query, result_count, results}` response, including empty results, and the legacy `{arg, mode, count, records}` response. It returns the original response unchanged.
+
 The other inspection tools return the parsed JSON object from the MOO. Preserve all existing bottom `VMS NOTE`, `VMS VERSION`, and `Last modified` annotations before editing. Follow the full [Sindome verb editing instructions](sindome.md#agent-instructions-for-verb-edits), including readback after saving.
 
 ## Definition lookup patterns and responses

@@ -164,6 +164,43 @@ for (const [tool, command] of [
   });
 }
 
+test("cored_json preserves current DEV responses for listings, references and empty results", async () => {
+  const entry = { cored: "$time_utils", name: "time utilities", obj: "#43" };
+  const cases = [
+    { args: {}, command: "@cored-json", response: { query: "", result_count: 1, results: [entry] } },
+    { args: { arg: "$time_utils" }, command: "@cored-json $time_utils",
+      response: { query: "time_utils", result_count: 1, results: [entry] } },
+    { args: { arg: "#43" }, command: "@cored-json #43",
+      response: { query: "#43", result_count: 2, results: [entry, { ...entry, cored: "$tu" }] } },
+    { args: { arg: "missing" }, command: "@cored-json missing",
+      response: { query: "missing", result_count: 0, results: [] } }
+  ];
+  for (const { args, command, response } of cases) {
+    const context = fixture({ [command]: response });
+    const registry = await loadToolRegistry({ configPath: profile("sindome-compat"), context });
+    assert.deepEqual(await success(registry, "cored_json", args), response);
+    assert.equal(context.calls.length, 1);
+    assert.equal(context.calls[0][1], command);
+  }
+});
+
+test("cored_json rejects incomplete and malformed current response shapes", async () => {
+  for (const response of [
+    { query: "missing", result_count: 0 },
+    { query: 42, result_count: 0, results: [] },
+    { query: "missing", result_count: "0", results: [] },
+    { query: "missing", result_count: -1, results: [] },
+    { query: "missing", result_count: 0.5, results: [] },
+    { query: "missing", result_count: 0, results: {} }
+  ]) {
+    const context = fixture({ "@cored-json": response });
+    const registry = await loadToolRegistry({ configPath: profile("sindome-compat"), context });
+    const result = await call(registry, "cored_json");
+    assert.equal(result.isError, true);
+    assert.equal(payload(result).error, "unexpected @cored-json response shape");
+  }
+});
+
 test("legacy validation and error shapes remain distinct", async () => {
   const context = fixture({
     "@list #42:missing": "That object does not define that verb.",

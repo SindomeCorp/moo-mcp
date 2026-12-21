@@ -77,7 +77,7 @@ Run `npm start` from the `moo-mcp` checkout and leave it running. Use this entry
 url = "http://127.0.0.1:3000/mcp"
 ```
 
-The HTTP listener is loopback-only. Clients on the same host share the configured MOO account, tools, and command queue. To run it under Supervisor, adapt the paths in `moo-mcp.conf`.
+The HTTP listener is loopback-only. Clients on the same host share the configured MOO account, tools, and command queue. For a persistent service, follow the [Supervisor setup](docs/supervisor.md): copy `moo-mcp.conf` to a Git-ignored local file, update the Node, checkout and log paths, and install a separate configuration under `/etc/supervisor/conf.d`.
 
 Start a new Codex session after saving its configuration and use `/mcp` in the Codex terminal UI to check the connection. See the [OpenAI Docs for Codex MCP configuration](https://developers.openai.com/codex/mcp).
 

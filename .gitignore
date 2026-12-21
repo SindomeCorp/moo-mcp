@@ -69,3 +69,6 @@ Thumbs.db
 # Local review and agent artifacts
 /.brooks-lint-history.json
 /.codex
+
+# Machine-local Supervisor configuration
+/moo-mcp.local.conf

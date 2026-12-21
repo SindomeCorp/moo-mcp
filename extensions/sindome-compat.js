@@ -945,12 +945,13 @@ export function createTools({ config, mooSession, logger: baseLogger }) {
           };
         }
 
-        if (
-          !Object.prototype.hasOwnProperty.call(parsed, "arg") ||
-          !Object.prototype.hasOwnProperty.call(parsed, "mode") ||
-          !Object.prototype.hasOwnProperty.call(parsed, "count") ||
-          !Object.prototype.hasOwnProperty.call(parsed, "records")
-        ) {
+        const legacyShape = ["arg", "mode", "count", "records"].every(key =>
+          Object.prototype.hasOwnProperty.call(parsed, key)
+        );
+        const currentShape = typeof parsed.query === "string" &&
+          Number.isInteger(parsed.result_count) && parsed.result_count >= 0 &&
+          Array.isArray(parsed.results);
+        if (!legacyShape && !currentShape) {
           const result = {
             error: "unexpected @cored-json response shape",
             truncated_response: truncateResponse(captured.output)
