@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { batchDefinitions, checkBatchPage } from "../src/batch-tools.js";
+import { batchDefinitions, checkBatchPage, checkComparisonOptions, checkComparisonPage } from "../src/batch-tools.js";
 
 const prefix = "MOO-BATCH ";
+const commands = {
+  verb_data_batch: "@verb-data-batch",
+  object_data_batch: "@object-data-batch",
+  compare_objects: "@prop-diff-json"
+};
 
 export function createTools({ config, mooSession }) {
   const tools = batchDefinitions({ vms: true }).map(([name, description, properties, required]) => ({
@@ -9,8 +14,9 @@ export function createTools({ config, mooSession }) {
   }));
 
   async function callTool({ params: { name, arguments: args } }) {
+    if (name === "compare_objects") checkComparisonOptions(args);
     const id = randomUUID();
-    const command = name === "verb_data_batch" ? "@verb-data-batch" : "@object-data-batch";
+    const command = commands[name];
     const payload = JSON.stringify({ ...args, id }).replace(/[\u007f-\uffff]/g,
       char => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
     if (payload.length > 8192) throw new Error("Batch request exceeds 8192 characters.");
@@ -30,7 +36,10 @@ export function createTools({ config, mooSession }) {
       return { done: false };
     }, config.searchTimeoutMs);
     if (page?.id !== id) throw new Error("Missing batch inspection response.");
-    if (!page.error) checkBatchPage(page, args);
+    if (!page.error) {
+      if (name === "compare_objects") checkComparisonPage(page, args);
+      else checkBatchPage(page, args);
+    }
     delete page.id;
     return { isError: Boolean(page.error), content: [{ type: "text", text: JSON.stringify(page) }] };
   }

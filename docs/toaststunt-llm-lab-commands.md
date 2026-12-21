@@ -1,6 +1,6 @@
 # ToastStunt LLM Lab command reference
 
-Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 16 tools to the two [default tools](default-commands.md), for 18 total. The same 16 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 27 total.
+Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 17 tools to the two [default tools](default-commands.md), for 19 total. The same 17 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 28 total.
 
 The account must have version 1 of the lab's `@mcp` feature attached. See the [lab setup guide](toaststunt-llm-lab.md). Call `hello` first to identify the feature and its supported operations. This profile uses the portable feature; the similarly named [Sindome compatibility tools](sindome-compat-commands.md) use different arguments and responses.
 
@@ -24,7 +24,7 @@ Use a numbered local verb slot when aliases are ambiguous. Verb source responses
 
 ## Batch inspection
 
-Read multiple verbs with `verb_data_batch` or selected properties and object summaries with `object_data_batch`. See [arguments, examples and pagination](batch-inspection.md).
+Compare two objects or an object and its parent with `compare_objects`. Read multiple verbs with `verb_data_batch` or selected properties and object summaries with `object_data_batch`. See [arguments, examples and pagination](batch-inspection.md).
 
 ## Search and find definitions
 

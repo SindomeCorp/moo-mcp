@@ -50,7 +50,7 @@ test('core catalog is generic; unavailable tools cannot be called', async () => 
 test('the Sindome example loads native batches, bugs, tracebacks and core', async () => {
   const ctx = context('{"ok":1,"bugs":[]}');
   const registry = await loadToolRegistry({ configPath: fileURLToPath(new URL('../config/sindome.tools.json.example', import.meta.url)), context: ctx });
-  assert.equal(registry.tools.length, 13);
+  assert.equal(registry.tools.length, 14);
   const result = await call(registry, 'bugs-json', { arg: 'open' });
   assert.equal(result.isError, false);
   assert.deepEqual(ctx.commands, ['@bugs-json open']);
@@ -143,21 +143,21 @@ test('combined profile pairs Sindome bug tools with portable inspection exactly 
   };
 
   const lab = await loadToolRegistry({ configPath: profile('toaststunt-llm-lab'), context: ctx });
-  assert.equal(lab.tools.length, 18);
+  assert.equal(lab.tools.length, 19);
   assert.equal(payload(await call(lab, 'hello')).protocol, 1);
   await assert.rejects(call(lab, 'submit_bug'), /Unknown tool/);
 
   const sindome = await loadToolRegistry({ configPath: profile('sindome'), context: ctx });
-  assert.equal(sindome.tools.length, 13);
+  assert.equal(sindome.tools.length, 14);
   await assert.rejects(call(sindome, 'hello'), /Unknown tool/);
   await assert.rejects(call(sindome, 'verbs-json'), /Unknown tool/);
 
   const core = await loadToolRegistry({ context: ctx });
   const names = registry => registry.tools.map(tool => tool.name).sort();
   assert.deepEqual(names(lab).filter(name => names(sindome).includes(name)),
-    [...names(core), "object_data_batch", "verb_data_batch"].sort());
+    [...names(core), "compare_objects", "object_data_batch", "verb_data_batch"].sort());
   const expected = [...new Set([...names(lab), ...names(sindome)])].sort();
-  assert.equal(expected.length, 27);
+  assert.equal(expected.length, 28);
 
   const overlap = await configFile(t, { version: 1, includes: [profile('toaststunt-llm-lab'), profile('sindome')] });
   await assert.rejects(loadToolRegistry({ configPath: overlap, context: ctx }), /Duplicate tool name/);

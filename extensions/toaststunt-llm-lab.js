@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { batchDefinitions, checkBatchPage } from "../src/batch-tools.js";
+import { batchDefinitions, checkBatchPage, checkComparisonOptions, checkComparisonPage } from "../src/batch-tools.js";
 
 const prefix = "MOO-MCP ";
 
@@ -49,6 +49,7 @@ export function createTools({ config, mooSession }) {
   }));
 
   async function callTool({ params: { name, arguments: args = {} } }) {
+    if (name === "compare_objects") checkComparisonOptions(args);
     const id = randomUUID();
     const op = name === "get_moo_verb_source" ? "verb-data" : name;
     const payload = JSON.stringify({ id, op, params: args }).replace(/[\u007f-\uffff]/g,
@@ -74,6 +75,7 @@ export function createTools({ config, mooSession }) {
     if (op === "hello" && packet.ok && data?.protocol !== 1) {
       throw new Error("Unsupported ToastStunt lab feature protocol.");
     }
+    if (packet.ok && op === "compare_objects") checkComparisonPage(data, args);
     if (packet.ok && (op === "verb_data_batch" || op === "object_data_batch")) checkBatchPage(data, args);
     if (op === "verb-data" && packet.ok) data.source.code = data.source.code_lines.join("\n");
     return { isError: !packet.ok, content: [{ type: "text", text: JSON.stringify(data) }] };

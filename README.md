@@ -6,6 +6,8 @@ MOO MCP supports a spawned stdio process attached to a single agent, or a localh
 
 The default tools are `run_moo_command` and `run_moo_eval`. Optional configuration adds your own tools or loads a shipped tool profile.
 
+[Changelog](CHANGELOG.md)
+
 ## Quick start
 
 ### 1. Install and configure your MOO connection
@@ -28,9 +30,9 @@ Set `moo-tools-config` in `.env` to one of the paths below. Start with **Basic**
 | Profile | `moo-tools-config` value | What you can do |
 | --- | --- | --- |
 | [**Basic**](docs/default-commands.md) | Leave unset | Send MOO commands with `run_moo_command` and parse eval results with `run_moo_eval`. |
-| [**ToastStunt LLM Lab**](docs/toaststunt-llm-lab-commands.md) | `config/toaststunt-llm-lab.tools.json` | Read verb source, inspect objects and properties, and search the MOO. Requires the lab's `@mcp` feature. |
-| [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Review bugs and tracebacks, file reports, post comments and [inspect batches](docs/batch-inspection.md) on a Sindome MOO. |
-| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 26 Sindome tools, including native single and batch inspection, verb source and search. |
+| [**ToastStunt LLM Lab**](docs/toaststunt-llm-lab-commands.md) | `config/toaststunt-llm-lab.tools.json` | Read verb source, inspect and compare objects, and search the MOO. Requires the lab's `@mcp` feature. |
+| [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Review bugs and tracebacks, file reports, post comments and [inspect batches and compare objects](docs/batch-inspection.md) on a Sindome MOO. |
+| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 27 Sindome tools, including native single and batch inspection, verb source and search. |
 | **Combined** | `config/combined.tools.json` | Use portable [lab inspection](docs/toaststunt-llm-lab-commands.md) alongside the [Sindome bug and traceback tools](docs/sindome-commands.md) and [default tools](docs/default-commands.md). |
 
 For example, to enable the lab tools, set `moo-tools-config=config/toaststunt-llm-lab.tools.json`. The basic tools are available with every profile. Try `run_moo_command` with `{"command":"look"}`. If the account can eval, try `run_moo_eval` with `{"eval":";2 + 2"}`.
@@ -139,7 +141,7 @@ Use `includes` to load other version 1 configurations. Paths are relative to the
 }
 ```
 
-Both Sindome profiles and the lab profile define the same two batch tool names. The combined configuration above loads the portable batch tools once and adds the Sindome bug and traceback module directly.
+Both Sindome profiles and the lab profile define the same three inspection tool names. The combined configuration above loads the portable batch tools once and adds the Sindome bug and traceback module directly.
 
 ### Write a module for complex tools
 

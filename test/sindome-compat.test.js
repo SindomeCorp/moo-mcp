@@ -46,10 +46,11 @@ async function success(registry, name, args) {
 test("compatibility profile retains all 24 deployed input schemas and adds native batches", async () => {
   const deployed = JSON.parse(await readFile(new URL("./fixtures/sindome-deployed-input-schemas.json", import.meta.url)));
   const registry = await loadToolRegistry({ configPath: profile("sindome-compat"), context: fixture() });
-  const { verb_data_batch, object_data_batch, ...original } =
+  const { verb_data_batch, object_data_batch, compare_objects, ...original } =
     Object.fromEntries(registry.tools.map(tool => [tool.name, tool.inputSchema]));
   assert.deepEqual(original, deployed);
   assert.equal(verb_data_batch.properties.include_vms.type, "boolean");
+  assert.equal(compare_objects.properties.objects.maxItems, 2);
   assert.deepEqual(object_data_batch.required, ["objects"]);
   await assert.rejects(call(registry, "hello"), /Unknown tool/);
 });
@@ -229,7 +230,7 @@ test("legacy validation and error shapes remain distinct", async () => {
   assert.equal(context.mooSession.retired, true);
 });
 
-test("portable profile has 18 tools and no-argument hello", async () => {
+test("portable profile has 19 tools and no-argument hello", async () => {
   const context = fixture();
   context.mooSession.runCommandUntil = async (line, complete) => {
     const request = JSON.parse(line.slice("@mcp ".length));
@@ -237,7 +238,7 @@ test("portable profile has 18 tools and no-argument hello", async () => {
     assert.equal(complete(`MOO-MCP ${JSON.stringify({id: request.id, ok: true, result: {protocol: 1}})}\n`).done, true);
   };
   const registry = await loadToolRegistry({ configPath: profile("toaststunt-llm-lab"), context });
-  assert.equal(registry.tools.length, 18);
+  assert.equal(registry.tools.length, 19);
   assert.deepEqual(await success(registry, "hello"), { protocol: 1 });
   assert.equal((await call(registry, "hello", { arg: "extra" })).isError, true);
   await assert.rejects(call(registry, "bugs-json"), /Unknown tool/);

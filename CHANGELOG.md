@@ -1,0 +1,23 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- `compare_objects` compares a pair of objects or one object with its primary parent. It reports inherited overrides, missing properties and unknown values. You can filter equal values, include permissions and owners, or omit values.
+- `verb_data_batch` and `object_data_batch` inspect up to 20 targets per request. Select source ranges, property names or local inventories, then follow page offsets for larger results. A failed target leaves the other results available.
+- All three tools ship in the existing Sindome, Sindome compatibility, ToastStunt LLM Lab and combined profiles. See [inspection arguments and examples](docs/batch-inspection.md).
+
+### Fixed
+
+- The Sindome compatibility profile accepts both current and legacy `cored_json` replies, including searches with no results.
+- The [Supervisor guide](docs/supervisor.md) explains how to keep machine-specific paths in a separate configuration. Git ignores `moo-mcp.local.conf`.
+
+### Upgrade
+
+Restart the MCP process after updating. The native Sindome profiles require the corresponding bot commands. The lab and combined profiles require an updated [portable MOO feature](https://github.com/SindomeCorp/toaststunt-llm-lab#upgrade-an-existing-feature). Use `hello` to check its installed operations.
+
+## [1.0.0](https://github.com/SindomeCorp/moo-mcp/tree/v1.0.0) — 2026-12-19
+
+- Released the MCP server under the MIT license with stdio and shared loopback HTTP support.
+- Included the basic command and eval tools, composable profiles, the Sindome compatibility profile and wildcard searches for Sindome definitions.
