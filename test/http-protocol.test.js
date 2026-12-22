@@ -26,7 +26,11 @@ test(`HTTP session errors, eval tracebacks, connection reuse and raw timeout beh
           setTimeout(()=>socket.write('\n'),40);
         } else if(line===';return 42;') socket.write('=> 42\r\n');
         else if(line===';compile-test;') socket.write('Line 1:  syntax error\r\n1 error.\r\n');
-        else if (line === '@show-json $thing.sample') {
+        else if (line.startsWith('@fixture-json ')) {
+          const {id,operation} = JSON.parse(line.slice('@fixture-json '.length));
+          assert.equal(operation, 'list');
+          socket.write('MOO-FIXTURE '+JSON.stringify({id,fixtures:[],history:[]})+'\r\n');
+        } else if (line === '@show-json $thing.sample') {
           inspectionCalls++;
           socket.write('{"object":"#42",');
           setTimeout(() => socket.write('"value":42}\r\n'), 5);
@@ -49,7 +53,7 @@ test(`HTTP session errors, eval tracebacks, connection reuse and raw timeout beh
   if (profile === 'sindome-compat') {
     const expected = JSON.parse(await readFile(new URL('./fixtures/sindome-deployed-input-schemas.json', import.meta.url)));
     const { verb_data_batch, object_data_batch, compare_objects, prepare_verb_edit, save_verb_edit, ...original } =
-      Object.fromEntries(tools.map(tool => [tool.name, tool.inputSchema]));
+      Object.fromEntries(tools.filter(tool => !tool.name.includes("fixture")).map(tool => [tool.name, tool.inputSchema]));
     assert.deepEqual(original, expected);
     assert.ok(verb_data_batch && object_data_batch && compare_objects && prepare_verb_edit && save_verb_edit);
     const lookup = await rpc({jsonrpc:'2.0',id:'legacy-show',method:'tools/call',
@@ -59,8 +63,12 @@ test(`HTTP session errors, eval tracebacks, connection reuse and raw timeout beh
     assert.equal(result.isError,false);
     assert.deepEqual(JSON.parse(result.content[0].text),{object:'#42',value:42});
     assert.equal(inspectionCalls,1);
-  } else if (profile === 'sindome') assert.equal(tools.length,16);
+  } else if (profile === 'sindome') assert.equal(tools.length,24);
   else assert.deepEqual(tools.map(tool=>tool.name).sort(),['run_moo_command','run_moo_eval']);
+  if (profile !== 'core') {
+    const res = await rpc({jsonrpc:'2.0',id:'fixtures',method:'tools/call',params:{name:'list_fixtures',arguments:{}}},session);
+    assert.deepEqual(JSON.parse((await res.json()).result.content[0].text), {fixtures:[],history:[]});
+  }
   const unsupported=await rpc({jsonrpc:'2.0',id:'discovery',method:'server/discover'},session);const err=await unsupported.json();assert.equal(err.id,'discovery');assert.equal(err.error.code,-32601);
   const evalCall = async (id, code) => {
     const response = await rpc({jsonrpc:'2.0',id,method:'tools/call',params:{name:'run_moo_eval',arguments:{eval:code}}},session,AbortSignal.timeout(2500));

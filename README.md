@@ -32,8 +32,10 @@ Set `moo-tools-config` in `.env` to one of the paths below. Start with **Basic**
 | [**Basic**](docs/default-commands.md) | Leave unset | Send MOO commands with `run_moo_command` and parse eval results with `run_moo_eval`. |
 | [**ToastStunt LLM Lab**](docs/toaststunt-llm-lab-commands.md) | `config/toaststunt-llm-lab.tools.json` | Read verb source, inspect and compare objects, and search the MOO. Requires the lab's `@mcp` feature. |
 | [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Review bugs and tracebacks, file reports, post comments and [inspect batches and compare objects](docs/batch-inspection.md) on a Sindome MOO. |
-| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 29 Sindome tools, including native single and batch inspection, verb source and search. |
+| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 37 Sindome tools, including native single and batch inspection, verb source and search. |
 | **Combined** | `config/combined.tools.json` | Use portable [lab inspection](docs/toaststunt-llm-lab-commands.md) alongside the [Sindome bug and traceback tools](docs/sindome-commands.md) and [default tools](docs/default-commands.md). |
+
+All profiles except Basic include eight [fixture tools](docs/fixtures.md) for creating and cleaning up disposable test objects. Use the native DEV bot or an updated Lab feature.
 
 All profiles except Basic include [structured verb editing](docs/verb-editing.md). Read live source and preview changes with `prepare_verb_edit`. Create or edit through native commands with `save_verb_edit`. Choose a Sindome profile for VMS and a Lab or combined profile for stock ToastCore prompts.
 
@@ -167,7 +169,7 @@ Use `includes` to load other version 1 configurations. Paths are relative to the
 }
 ```
 
-Both Sindome profiles and the lab profile define the same three inspection tool names. The combined configuration above loads the portable batch tools once and adds the Sindome bug and traceback module directly.
+Both Sindome profiles and the lab profile define the same inspection, editing and fixture tool names. The combined configuration above loads the portable batch tools once and adds the Sindome bug and traceback module directly.
 
 ### Write a module for complex tools
 

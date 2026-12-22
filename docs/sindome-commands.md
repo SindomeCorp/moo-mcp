@@ -1,8 +1,10 @@
 # Sindome commands
 
+See [disposable test fixtures](fixtures.md) for the eight lifecycle tools and server prerequisites.
+
 See [structured verb editing](verb-editing.md) for `prepare_verb_edit` and `save_verb_edit`, including creation, optional preview and recovery.
 
-Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This profile has 16 tools, including the two [default tools](default-commands.md), nine bug and traceback tools, two editing tools and the native [batch inspection tools](batch-inspection.md) `verb_data_batch`, `object_data_batch` and `compare_objects`. The [Sindome compatibility profile](sindome-compat-commands.md) includes all 16 and adds 13 native inspection and search tools. The combined profile uses the nine bug and traceback tools with the [portable lab profile](toaststunt-llm-lab-commands.md), for 30 total.
+Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This profile has 24 tools, including the two [default tools](default-commands.md), nine bug and traceback tools, two editing tools, eight fixture tools and the native [batch inspection tools](batch-inspection.md) `verb_data_batch`, `object_data_batch` and `compare_objects`. The [Sindome compatibility profile](sindome-compat-commands.md) includes all 24 and adds 13 native inspection and search tools. The combined profile uses the nine bug and traceback tools with the [portable lab profile](toaststunt-llm-lab-commands.md), for 38 total.
 
 These tools require Sindome's server-side verbs, response formats, and an authorized development MOO bot account. They do not require the portable `@mcp` feature. See [Sindome account setup and operational notes](sindome.md). Profiles only expose client tools; they do not install MOO verbs.
 

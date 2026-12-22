@@ -1,18 +1,7 @@
+import { createFixtureTools } from "../src/fixture-tools.js";
 import { createVerbEditor } from "../src/verb-edit.js";
-import { randomUUID } from "node:crypto";
+import { taggedCommand } from "../src/tagged-command.js";
 import { batchDefinitions, checkBatchPage, checkComparisonOptions, checkComparisonPage } from "../src/batch-tools.js";
-
-const prefix = "MOO-MCP ";
-
-function decode(line, id) {
-  if (!line.startsWith(prefix)) return null;
-  try {
-    const response = JSON.parse(line.slice(prefix.length));
-    return response?.id === id ? response : null;
-  } catch {
-    return null;
-  }
-}
 
 const string = { type: "string" };
 const integer = { type: "integer" };
@@ -50,32 +39,19 @@ export function createTools({ config, mooSession }) {
   }));
 
   async function request(exchange, op, args) {
-    const id = randomUUID();
-    const payload = JSON.stringify({ id, op, params: args }).replace(/[\u007f-\uffff]/g,
-      char => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
-    if (payload.length > 8192) throw new Error("Feature request exceeds 8192 characters.");
-
-    let packet;
-    await exchange("@mcp " + payload, buffer => {
-      let consumedChars = 0;
-      for (const line of buffer.split("\n").slice(0, -1)) {
-        consumedChars += line.length + 1;
-        packet = decode(line, id);
-        if (packet) return { done: true, consumedChars };
-      }
-      return { done: false };
-    }, config.searchTimeoutMs);
-
+    const packet = await taggedCommand(exchange, config.searchTimeoutMs, "@mcp", "MOO-MCP ", { op, params: args });
     if (packet?.ok !== true && packet?.ok !== false) {
       throw new Error("Invalid reply from the ToastStunt lab feature.");
     }
     return packet;
   }
 
+  const fixtures = createFixtureTools({ config, mooSession, request });
   const editor = createVerbEditor({ config, mooSession, request });
-  tools.push(...editor.tools);
+  tools.push(...editor.tools, ...fixtures.tools);
 
   async function callTool({ params: { name, arguments: args = {} } }) {
+    if (fixtures.handles(name)) return fixtures.call(name, args);
     if (editor.handles(name)) return editor.call(name, args);
     if (name === "compare_objects") checkComparisonOptions(args);
     const op = name === "get_moo_verb_source" ? "verb-data" : name;
