@@ -47,6 +47,8 @@ For your own MOO commands or a different mix of tools, see [Custom configuration
 
 ### Optional remote code graph
 
+Follow the [connection guide](docs/code-graph.md) for same-host, SSH and HTTPS settings, curl checks and instructions for integrating another server. The [standalone JavaScript example](examples/graph-server.mjs) serves all six graph tools over stdio without a MOO login.
+
 Any profile can use a separate [moo-code-graph service](https://github.com/SindomeCorp/moo-code-graph#sqlite-queries-and-remote-api). On the graph host generate a key once with `node dist/cli.js keygen --out /private/path/graph.key` and start `serve api` with that key. Provision a private copy of the key on the MCP host. Add the following to the MCP environment and restart the process.
 
 ```dotenv

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added [graph deployment and client examples](docs/code-graph.md), including a runnable JavaScript MCP server for all six graph queries without a MOO login.
 - Added `find_property_usage` and `find_verb_overrides` to every graph-enabled profile. Update the graph API first. Both use the existing SQLite snapshot and connection settings.
 - Optional [remote SQLite graph queries](README.md#optional-remote-code-graph) for status, callers, dependencies and object references. Configure an endpoint and graph API key with any profile.
 - `compare_objects` compares a pair of objects or one object with its primary parent. It reports inherited overrides, missing properties and unknown values. You can filter equal values, include permissions and owners, or omit values.
