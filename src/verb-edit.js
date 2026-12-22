@@ -110,8 +110,10 @@ async function nativeRead(exchange, command, field, diagnostics) {
 
 function matchesName(names, name) {
   return names.some(alias => {
-    const full = alias.replace("*", "").toLowerCase();
+    const full = alias.replaceAll("*", "").toLowerCase();
     const star = alias.indexOf("*");
+    // A terminal star also accepts spellings longer than the stored prefix.
+    if (alias.endsWith("*") && name.startsWith(full)) return true;
     return full === name || (star >= 0 && name.length >= star && full.startsWith(name));
   });
 }
@@ -206,10 +208,10 @@ async function program(exchange, before, body, note, lab, state) {
   let output = await until(exchange, upload + "\n.", line => finished(line) || line.startsWith("[Type "));
   if (!lab && output.at(-1) === notePrompt) {
     state.note_sent = true;
-    output = await until(exchange, note, finished);
+    output = output.concat(await until(exchange, note, finished));
   }
   if (!finished(output.at(-1))) fail("Unexpected editor response. Inspect live source before continuing.");
-  state.diagnostics = output.filter(line => warning.test(line) || /^(?:Line \d+|Permission denied|\d+ error|Verb |>> Command)/i.test(line));
+  state.diagnostics = [...opening, ...output].filter(line => warning.test(line) || /^(?:Line \d+|Permission denied|\d+ error|Verb |>> Command)/i.test(line));
   return output.at(-1);
 }
 

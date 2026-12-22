@@ -83,6 +83,7 @@ function checkResult(op, args, data) {
   const invalid = () => { throw new Error("Invalid fixture response."); };
   if (!record(data)) invalid();
   if (typeof data.error === "string" && data.error) return;
+  if (Object.hasOwn(data, "error")) invalid();
   if (op === "list") {
     if (!Array.isArray(data.fixtures) || !Array.isArray(data.history)) invalid();
     return;
@@ -94,8 +95,20 @@ function checkResult(op, args, data) {
   if ((op === "inspect" || (op === "create" && !args.objects)) && !record(data.members)) invalid();
   if (["create", "extend", "inspect"].includes(op) && !Number.isInteger(data.expires_at)) invalid();
   if (op === "untrack" && (data.untracked !== args.member || !isRef(data.object))) invalid();
-  if (op === "cleanup" && (data.preview !== (args.preview ?? false) || !record(data.results) ||
-      !Array.isArray(data.blocked) || !Number.isInteger(data.remaining) || data.remaining < 0)) invalid();
+  if (op === "cleanup") {
+    if (data.preview !== (args.preview ?? false) || !record(data.results) || !Array.isArray(data.blocked) ||
+        data.remaining !== data.blocked.length || new Set(data.blocked).size !== data.remaining) invalid();
+    const blocked = new Set(data.blocked);
+    const success = data.preview ? "would_recycle" : "recycled";
+    for (const member of blocked) {
+      if (typeof member !== "string" || !Object.hasOwn(data.results, member)) invalid();
+    }
+    for (const [member, status] of Object.entries(data.results)) {
+      if (typeof status !== "string" || !status || (status === "would_recycle" && !data.preview) ||
+          (status === "recycled" && data.preview) ||
+          blocked.has(member) === (status === success || status === "already_recycled")) invalid();
+    }
+  }
 }
 
 export function createFixtureTools({ config, mooSession, request }) {

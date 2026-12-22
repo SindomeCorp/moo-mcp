@@ -95,3 +95,17 @@ test("portable permission failures retain the feature error",async()=>{
   const {call} = await client("combined",()=>({ok:false,error:{code:"E_PERM",message:"Disabled"}}));
   assert.deepEqual(await call("list_fixtures",{}),[true,{error:"E_PERM",message:"Disabled"}]);
 });
+
+test("inconsistent cleanup receipts never claim successful recycling", async () => {
+  for (const reply of [
+    { ...report, remaining: 0 }, { ...report, blocked: [], remaining: 0 },
+    { ...report, blocked: ["other"] }, { ...report, results: { item: "would_recycle" } },
+    { ...report, results: { item: "recycled" }, blocked: [], remaining: 0 }
+  ]) {
+    const { call, commands } = await client("sindome", () => reply);
+    const [failed, data] = await call("cleanup_fixture", { ...key, preview: true });
+    assert.equal(failed, true);
+    assert.match(data.error, /unknown/);
+    assert.equal(commands.length, 1);
+  }
+});

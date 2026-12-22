@@ -19,6 +19,9 @@
 
 ### Fixed
 
+- Keep warnings received before the VMS note prompt. Check trailing wildcard aliases before creating or selecting a verb.
+- Treat conflicting cleanup results, blocker lists or remaining counts as uncertain outcomes.
+
 - The Sindome compatibility profile accepts both current and legacy `cored_json` replies, including searches with no results.
 - The [Supervisor guide](docs/supervisor.md) explains how to keep machine-specific paths in a separate configuration. Git ignores `moo-mcp.local.conf`.
 

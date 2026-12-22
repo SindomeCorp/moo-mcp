@@ -204,3 +204,26 @@ test("Lab quota rejection stops after @verb", async t => {
   assert.match(result.error, /quota/);
   assert.deepEqual(f.commands, ["verbs-json", "verbs-json", "@verb #1:sample this none this"]);
 });
+
+test("warnings before the VMS note prompt survive the second editor exchange", async t => {
+  const f = await fixture(t);
+  f.read();
+  const prep = await f.prepare();
+  f.read();
+  f.replies.push(prompt, "Warning: compiler advisory.\n" + notePrompt, "Verb programmed.");
+  f.read(saved);
+  const result = await f.save(prep.before.revision);
+  assert.equal(result.status, "saved_warning");
+  assert.ok(result.diagnostics.includes("Warning: compiler advisory."));
+});
+
+test("a trailing wildcard prevents creation under a matching spelling", async t => {
+  for (const lab of [false, true]) {
+    const f = await fixture(t, lab);
+    f.read(original, { ...metadata, name: "sam*" });
+    f.replies.pop();
+    const prep = await f.prepare({ create_args });
+    assert.equal(prep.status, "rejected");
+    assert.match(prep.error, /already exists/);
+  }
+});
