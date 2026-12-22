@@ -1,3 +1,4 @@
+import { createVerbEditor } from "../src/verb-edit.js";
 import { randomUUID } from "node:crypto";
 import { batchDefinitions, checkBatchPage, checkComparisonOptions, checkComparisonPage } from "../src/batch-tools.js";
 
@@ -48,17 +49,14 @@ export function createTools({ config, mooSession }) {
     inputSchema: { type: "object", properties, required, additionalProperties: false }
   }));
 
-  async function callTool({ params: { name, arguments: args = {} } }) {
-    if (name === "compare_objects") checkComparisonOptions(args);
+  async function request(exchange, op, args) {
     const id = randomUUID();
-    const op = name === "get_moo_verb_source" ? "verb-data" : name;
     const payload = JSON.stringify({ id, op, params: args }).replace(/[\u007f-\uffff]/g,
       char => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
     if (payload.length > 8192) throw new Error("Feature request exceeds 8192 characters.");
 
     let packet;
-    await mooSession.ensureConnectedAndLoggedIn();
-    await mooSession.runCommandUntil("@mcp " + payload, buffer => {
+    await exchange("@mcp " + payload, buffer => {
       let consumedChars = 0;
       for (const line of buffer.split("\n").slice(0, -1)) {
         consumedChars += line.length + 1;
@@ -71,6 +69,18 @@ export function createTools({ config, mooSession }) {
     if (packet?.ok !== true && packet?.ok !== false) {
       throw new Error("Invalid reply from the ToastStunt lab feature.");
     }
+    return packet;
+  }
+
+  const editor = createVerbEditor({ config, mooSession, request });
+  tools.push(...editor.tools);
+
+  async function callTool({ params: { name, arguments: args = {} } }) {
+    if (editor.handles(name)) return editor.call(name, args);
+    if (name === "compare_objects") checkComparisonOptions(args);
+    const op = name === "get_moo_verb_source" ? "verb-data" : name;
+    await mooSession.ensureConnectedAndLoggedIn();
+    const packet = await request(mooSession.runCommandUntil.bind(mooSession), op, args);
     const data = packet.ok ? packet.result : packet.error;
     if (op === "hello" && packet.ok && data?.protocol !== 1) {
       throw new Error("Unsupported ToastStunt lab feature protocol.");

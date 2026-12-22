@@ -1,3 +1,4 @@
+import { createVerbEditor } from "../src/verb-edit.js";
 import { randomUUID } from "node:crypto";
 import { batchDefinitions, checkBatchPage, checkComparisonOptions, checkComparisonPage } from "../src/batch-tools.js";
 
@@ -13,7 +14,11 @@ export function createTools({ config, mooSession }) {
     name, description, inputSchema: { type: "object", properties, required, additionalProperties: false }
   }));
 
+  const editor = createVerbEditor({ config, mooSession });
+  tools.push(...editor.tools);
+
   async function callTool({ params: { name, arguments: args } }) {
+    if (editor.handles(name)) return editor.call(name, args);
     if (name === "compare_objects") checkComparisonOptions(args);
     const id = randomUUID();
     const command = commands[name];

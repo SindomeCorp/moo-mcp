@@ -259,3 +259,54 @@ test('ToastCore post-login callback permission warning does not reject authentic
   const rejected = await fake(t, socket => socket.write(warning + 'Either that player does not exist, or has a different password.\r\n'));
   await assert.rejects(rejected.connectAndLogin(), /login rejected/);
 });
+
+test('a dialog preserves whitespace and excludes other clients until readback', async t => {
+  const seen = [];
+  const session = await fake(t, (socket, line) => {
+    if (line.startsWith('connect ')) return socket.write('Synthetic greeting\n');
+    seen.push(line);
+    socket.write('received\n');
+  });
+  await session.connectAndLogin();
+  const complete = buffer => ({ done: buffer.endsWith('\n') });
+  let other;
+  await session.runDialog(async exchange => {
+    await exchange('start', complete);
+    other = session.runCommandUntil('other', complete);
+    await exchange('  body  ', complete);
+    await exchange('readback', complete);
+  });
+  await other;
+  assert.deepEqual(seen, ['start', '  body  ', 'readback', 'other']);
+});
+
+test('an interrupted dialog retires the socket and never replays input', async t => {
+  const seen = [];
+  const session = await fake(t, (socket, line) => {
+    if (line.startsWith('connect ')) return socket.write('Synthetic greeting\n');
+    seen.push(line);
+    socket.write('unexpected prompt\n');
+  });
+  await assert.rejects(session.runDialog(async exchange => {
+    await exchange('open', buffer => ({ done: buffer.endsWith('\n') }));
+    throw new Error('wrong prompt');
+  }), /wrong prompt/);
+  assert.equal(session.connected, false);
+  assert.deepEqual(seen, ['open']);
+});
+
+test('dialog keeps late lines and split UTF-8 characters for readback', async t => {
+  const session = await fake(t, (socket, line) => {
+    if (line.startsWith('connect ')) return socket.write('Synthetic greeting\n');
+    if (line === 'note') {
+      socket.write(Buffer.concat([Buffer.from('saved\nWarning: caf'), Buffer.from([0xc3])]));
+    } else {
+      socket.write(Buffer.concat([Buffer.from([0xa9]), Buffer.from('\nreadback\n')]));
+    }
+  });
+  await session.runDialog(async exchange => {
+    await exchange('note', buffer => ({ done: buffer.startsWith('saved\n'), consumedChars: 6 }));
+    const output = await exchange('inspect', buffer => ({ done: buffer.endsWith('readback\n') }));
+    assert.equal(output, 'Warning: café\nreadback');
+  });
+});

@@ -115,6 +115,8 @@ Inside that repo:
 
 ## Agent instructions for verb edits
 
+Use the Sindome or compatibility profile for [structured editing](verb-editing.md) with Sindome VMS. The combined profile expects stock ToastCore editor prompts. On Sindome, use `prepare_verb_edit` to capture the full body, footer and revision. Pass only the replacement body, revision, target and note to `save_verb_edit` for an existing verb. Review the returned snapshots. The manual workflow follows.
+
 Read `AGENTS.md` and `playbook.md` in the `moo-codex` repository before using this
 connection for verb edits. These rules apply to every full-source upload, including
 documentation/readability-only edits:
@@ -143,8 +145,7 @@ documentation/readability-only edits:
    alone are insufficient. Stop and reconcile any missing history, unexpected
    version, or conflicting annotations before further programming or migration.
 
-These instructions govern caller behavior; the connector does not enforce footer
-preservation. See `docs/MOO_CODE_GOTCHAS.md`, sections 7 and 10, in `moo-codex`.
+The structured editor preserves and verifies the captured footer. Raw commands require manual checks. See `docs/MOO_CODE_GOTCHAS.md`, sections 7 and 10, in `moo-codex`.
 
 ## Troubleshooting
 

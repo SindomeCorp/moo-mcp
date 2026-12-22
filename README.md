@@ -32,8 +32,10 @@ Set `moo-tools-config` in `.env` to one of the paths below. Start with **Basic**
 | [**Basic**](docs/default-commands.md) | Leave unset | Send MOO commands with `run_moo_command` and parse eval results with `run_moo_eval`. |
 | [**ToastStunt LLM Lab**](docs/toaststunt-llm-lab-commands.md) | `config/toaststunt-llm-lab.tools.json` | Read verb source, inspect and compare objects, and search the MOO. Requires the lab's `@mcp` feature. |
 | [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Review bugs and tracebacks, file reports, post comments and [inspect batches and compare objects](docs/batch-inspection.md) on a Sindome MOO. |
-| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 27 Sindome tools, including native single and batch inspection, verb source and search. |
+| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 29 Sindome tools, including native single and batch inspection, verb source and search. |
 | **Combined** | `config/combined.tools.json` | Use portable [lab inspection](docs/toaststunt-llm-lab-commands.md) alongside the [Sindome bug and traceback tools](docs/sindome-commands.md) and [default tools](docs/default-commands.md). |
+
+All profiles except Basic include [structured verb editing](docs/verb-editing.md). Read live source and preview changes with `prepare_verb_edit`. Create or edit through native commands with `save_verb_edit`. Choose a Sindome profile for VMS and a Lab or combined profile for stock ToastCore prompts.
 
 For example, to enable the lab tools, set `moo-tools-config=config/toaststunt-llm-lab.tools.json`. The basic tools are available with every profile. Try `run_moo_command` with `{"command":"look"}`. If the account can eval, try `run_moo_eval` with `{"eval":";2 + 2"}`.
 

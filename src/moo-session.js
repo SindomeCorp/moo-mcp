@@ -1,4 +1,5 @@
 import net from "node:net";
+import { StringDecoder } from "node:string_decoder";
 import { randomUUID } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { captureSearchResponse } from "./search-response.js";
@@ -60,6 +61,7 @@ export class MooTelnetSession {
 
   async connectAndLogin() {
     this.close("connection_replaced");
+    this.decoder = new StringDecoder("utf8");
     this.buffer = "";
 
     const socket = this.createConnection({ host: this.host, port: this.port });
@@ -191,7 +193,7 @@ export class MooTelnetSession {
       return;
     }
 
-    const text = cleanBuffer.toString("utf8");
+    const text = this.decoder.write(cleanBuffer);
     this.buffer += text;
     this.tryResolvePending();
   }
@@ -305,54 +307,82 @@ export class MooTelnetSession {
   }
 
   async runCommandUntil(command, isComplete, timeoutMs = LIST_TIMEOUT_MS) {
+    return this.enqueue(() => this.#exchange(command.trim(), isComplete, timeoutMs));
+  }
+
+  // Keep the queue and socket for the entire conversation. A failed dialog
+  // can leave the server waiting for input, so never reuse that connection.
+  async runDialog(work) {
+    await this.ensureConnectedAndLoggedIn();
     return this.enqueue(async () => {
-      if (!this.socket || !this.connected) {
-        throw new Error("MOO connection is not open.");
-      }
-
+      const socket = this.socket;
+      let active = true;
       this.buffer = "";
-      const requestId = randomUUID();
-      const payload = `${command.trim()}\n`;
+      const exchange = (command, isComplete, timeoutMs = this.captureTimeoutMs) => {
+        if (!active || this.socket !== socket || !this.loggedIn || this.pending) {
+          throw new Error("MOO dialog is not ready.");
+        }
+        return this.#exchange(command, isComplete, timeoutMs, true);
+      };
+      try {
+        return await work(exchange);
+      } catch (error) {
+        if (socket && this.socket === socket) this.close("dialog_failed");
+        throw error;
+      } finally {
+        active = false;
+      }
+    });
+  }
 
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          if (this.pending && this.pending.requestId === requestId) {
-            this.pending = null;
-          }
-          this.close("completion_timeout", { timeoutMs });
-          reject(new Error("Timed out waiting for command completion."));
-        }, timeoutMs);
+  async #exchange(command, isComplete, timeoutMs, inDialog = false) {
+    if (!this.socket || !this.connected) {
+      throw new Error("MOO connection is not open.");
+    }
 
-        this.pending = {
-          requestId,
-          marker: null,
-          resolve: (value) => {
-            clearTimeout(timer);
-            resolve(value);
-          },
-          reject: (error) => {
-            clearTimeout(timer);
-            reject(error);
-          },
-          isComplete
-        };
+    // The last packet may also contain a post-save warning or part of the next line.
+    if (!inDialog) this.buffer = "";
+    const requestId = randomUUID();
+    const payload = `${command}\n`;
 
-        const socket = this.socket;
-        this.lastSentAt = Date.now();
-        socket.write(payload, (error) => {
-          if (this.socket !== socket) return;
-          if (!error) {
-            this.tryResolvePending();
-            return;
-          }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (this.pending && this.pending.requestId === requestId) {
+          this.pending = null;
+        }
+        this.close("completion_timeout", { timeoutMs });
+        reject(new Error("Timed out waiting for command completion."));
+      }, timeoutMs);
 
-          if (this.pending && this.pending.requestId === requestId) {
-            this.pending = null;
-          }
+      this.pending = {
+        requestId,
+        marker: null,
+        resolve: (value) => {
           clearTimeout(timer);
-          this.close("write_error", { errorCode: socketErrorCode(error) });
+          resolve(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
           reject(error);
-        });
+        },
+        isComplete
+      };
+
+      const socket = this.socket;
+      this.lastSentAt = Date.now();
+      socket.write(payload, (error) => {
+        if (this.socket !== socket) return;
+        if (!error) {
+          this.tryResolvePending();
+          return;
+        }
+
+        if (this.pending && this.pending.requestId === requestId) {
+          this.pending = null;
+        }
+        clearTimeout(timer);
+        this.close("write_error", { errorCode: socketErrorCode(error) });
+        reject(error);
       });
     });
   }

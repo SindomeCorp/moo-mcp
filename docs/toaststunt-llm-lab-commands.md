@@ -1,6 +1,8 @@
 # ToastStunt LLM Lab command reference
 
-Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 17 tools to the two [default tools](default-commands.md), for 19 total. The same 17 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 28 total.
+See [structured verb editing](verb-editing.md) for `prepare_verb_edit` and `save_verb_edit`, including creation, optional preview and recovery.
+
+Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 19 tools to the two [default tools](default-commands.md), for 21 total. The same 19 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 30 total.
 
 The account must have version 1 of the lab's `@mcp` feature attached. See the [lab setup guide](toaststunt-llm-lab.md). Call `hello` first to identify the feature and its supported operations. This profile uses the portable feature; the similarly named [Sindome compatibility tools](sindome-compat-commands.md) use different arguments and responses.
 
@@ -51,6 +53,6 @@ Use the returned cursor and offset to request further pages, retaining the origi
 
 ## Responses and failures
 
-Each call sends `@mcp` a JSON request with a unique ID and waits for the matching newline-terminated `MOO-MCP` response. The tool returns the packet's `result` as JSON text in MCP `content`, or its `error` with `isError: true`. It does not return the surrounding protocol packet. `hello` requires protocol version 1. The connector adds `source.code` to successful single-verb source results.
+Each inspection call sends `@mcp` a JSON request with a unique ID and waits for the matching newline-terminated `MOO-MCP` response. The tool returns the packet's `result` as JSON text in MCP `content`, or its `error` with `isError: true`. It does not return the surrounding protocol packet. `hello` requires protocol version 1. The connector adds `source.code` to successful single-verb source results.
 
 The ASCII-escaped request payload must fit within 8192 characters. Response wait uses `moo-search-timeout-ms` (default 15000 ms). Account permissions still control what the feature can read. See [Runtime behavior](../README.md#runtime-behavior) for queueing, cancellation, and connection failures.

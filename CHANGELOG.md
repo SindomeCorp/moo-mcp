@@ -4,6 +4,8 @@
 
 ### Added
 
+- Added [structured verb editing](docs/verb-editing.md) to the Sindome, compatibility, Lab and combined profiles. `prepare_verb_edit` reads a live revision and optionally previews a diff. `save_verb_edit` checks for changes, supports creation through `@verb`, drives native `@program` and verifies readback. The session holds the queue throughout the dialog and retires interrupted connections without replaying writes.
+
 - Added `find_impact` for verbs and properties and `find_verb_path` for candidate call chains. All searches accept optional `context_lines`. Use `code_graph_status` to check version, freshness and `pass()` coverage. Earlier graph servers keep their original tools and report an upgrade hint for unsupported requests.
 
 - Added [graph deployment and client examples](docs/code-graph.md), including a runnable JavaScript MCP server for all eight graph queries without a MOO login.

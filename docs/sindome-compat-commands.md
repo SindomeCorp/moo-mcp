@@ -1,6 +1,8 @@
 # Sindome compatibility command reference
 
-Enable with `moo-tools-config=config/sindome-compat.tools.json` in `.env`. This profile exposes 27 tools. It includes the [Sindome profile](sindome-commands.md) with all three [native inspection tools](batch-inspection.md) and adds the 13 inspection and search tools documented here.
+See [structured verb editing](verb-editing.md) for `prepare_verb_edit` and `save_verb_edit`, including creation, optional preview and recovery.
+
+Enable with `moo-tools-config=config/sindome-compat.tools.json` in `.env`. This profile exposes 29 tools. It includes the [Sindome profile](sindome-commands.md) with all three [native inspection tools](batch-inspection.md) and adds the 13 inspection and search tools documented here.
 
 Use this profile for integrations expecting Sindome's native command arguments and VMS source output. It requires the native server verbs and an authorized development MOO bot account, with no portable `@mcp` feature. See [Sindome setup and operational notes](sindome.md).
 
