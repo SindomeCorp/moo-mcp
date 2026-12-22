@@ -57,7 +57,7 @@ test("the registry calls only fixed graph routes, with authentication and no MOO
   t.after(() => api.close());
   const graph = await graphConfig({ ...env, MOO_CODE_GRAPH_URL: "http://127.0.0.1:" + api.address().port });
   const registry = await loadToolRegistry({ graph, context: { config: {}, mooSession: {}, logger: {} } });
-  assert.equal(registry.tools.length, 8);
+  assert.equal(registry.tools.length, 10);
   assert.equal((await registry.callTool(call("code_graph_status"))).isError, false);
   const args = { target: "#30:1", include_source: true, include_unresolved: true, limit: 4 };
   assert.equal((await registry.callTool(call("find_verb_callers", args))).isError, false);
@@ -69,6 +69,18 @@ test("the registry calls only fixed graph routes, with authentication and no MOO
   for (const invalid of [{ url: "http://other" }, { limit: 0 }, { limit: 101 }, { offset: -1 }]) {
     assert.equal((await registry.callTool(call("find_verb_callers", { ...args, ...invalid }))).isError, true);
   }
+  const impact = { ...property, depth: 2, max_verbs: 50, include_overrides: false, context_lines: 3 };
+  const path = { from: "$sample:start", to: "#30::notify", depth: 8, max_verbs: 500 };
+  assert.equal((await registry.callTool(call("find_impact", impact))).isError, false);
+  assert.equal((await registry.callTool(call("find_verb_path", path))).isError, false);
+  for (const invalid of [{ depth: 9 }, { depth: 0 }, { context_lines: 6 }, { max_verbs: 501 }, { include_overrides: 1 }]) {
+    assert.equal((await registry.callTool(call("find_impact", { ...impact, ...invalid }))).isError, true);
+  }
+  for (const invalid of [{ from: "x" }, { ...path, target: "x" }, { ...path, access: "write" }, { ...path, include_unresolved: true }]) {
+    assert.equal((await registry.callTool(call("find_verb_path", invalid))).isError, true);
+  }
+  assert.deepEqual(JSON.parse(requests[4].text), impact);
+  assert.deepEqual(JSON.parse(requests[5].text), path);
   for (const tool of ["find_verb_dependencies", "find_object_references"]) {
     const result = await registry.callTool(call(tool, { target: "#30" }));
     assert.equal(result.isError, true);
@@ -76,7 +88,7 @@ test("the registry calls only fixed graph routes, with authentication and no MOO
   }
   assert.deepEqual(requests.map(r => [r.method, r.path]), [
     ["GET", "/v1/status"], ["POST", "/v1/callers"], ["POST", "/v1/property-usage"],
-    ["POST", "/v1/overrides"], ["POST", "/v1/dependencies"], ["POST", "/v1/refs"]
+    ["POST", "/v1/overrides"], ["POST", "/v1/impact"], ["POST", "/v1/path"], ["POST", "/v1/dependencies"], ["POST", "/v1/refs"]
   ]);
   assert.ok(requests.every(r => r.auth === "Bearer " + key));
   assert.deepEqual(JSON.parse(requests[1].text), args);
@@ -95,4 +107,19 @@ test("upstream failures do not echo credentials or transport details", async () 
     await assert.rejects(graphTools(config, request).callTool(call("code_graph_status")),
       error => !error.message.includes(key));
   }
+});
+
+test("legacy API detection preserves old routes and distinguishes missing targets", async () => {
+  const config = await graphConfig(env);
+  const legacy = graphTools(config, async (url, options) => {
+    if (url.pathname.endsWith("/impact")) return Response.json({ error: "Unknown graph route." }, { status: 404 });
+    if (options.body?.includes("context_lines")) return Response.json({ error: "Unexpected query option." }, { status: 400 });
+    if (url.pathname.endsWith("/path")) return Response.json({ error: "Verb not found." }, { status: 404 });
+    return Response.json({ snapshot: { exported_at: "now" }, results: [] });
+  });
+  assert.match((await legacy.callTool(call("code_graph_status"))).content[0].text, /Legacy graph/);
+  assert.equal((await legacy.callTool(call("find_verb_callers", { target: "#1:1" }))).isError, false);
+  await assert.rejects(legacy.callTool(call("find_impact", { target: "#1:1" })), /Upgrade/);
+  await assert.rejects(legacy.callTool(call("find_verb_callers", { target: "#1:1", context_lines: 1 })), /Upgrade/);
+  await assert.rejects(legacy.callTool(call("find_verb_path", { from: "#1:1", to: "#1:2" })), /Verb not found/);
 });

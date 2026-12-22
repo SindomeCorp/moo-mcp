@@ -47,7 +47,7 @@ For your own MOO commands or a different mix of tools, see [Custom configuration
 
 ### Optional remote code graph
 
-Follow the [connection guide](docs/code-graph.md) for same-host, SSH and HTTPS settings, curl checks and instructions for integrating another server. The [standalone JavaScript example](examples/graph-server.mjs) serves all six graph tools over stdio without a MOO login.
+Follow the [connection guide](docs/code-graph.md) for same-host, SSH and HTTPS settings, curl checks and instructions for integrating another server. The [standalone JavaScript example](examples/graph-server.mjs) serves all eight graph tools over stdio without a MOO login.
 
 Any profile can use a separate [moo-code-graph service](https://github.com/SindomeCorp/moo-code-graph#sqlite-queries-and-remote-api). On the graph host generate a key once with `node dist/cli.js keygen --out /private/path/graph.key` and start `serve api` with that key. Provision a private copy of the key on the MCP host. Add the following to the MCP environment and restart the process.
 
@@ -58,7 +58,9 @@ MOO_CODE_GRAPH_API_KEY_FILE=/private/path/graph.key
 
 Supply the base URL without `/v1`. You can use `MOO_CODE_GRAPH_API_KEY` instead of the key file. A remote endpoint requires HTTPS. Loopback HTTP is supported for a local server or SSH tunnel. Leave all three variables unset to disable these tools. Invalid or incomplete configuration fails at startup. Graph availability is checked when a tool runs.
 
-- `code_graph_status` returns snapshot freshness and coverage.
+- `code_graph_status` returns versions, operations, capabilities, snapshot freshness and coverage. Upgrade the graph first and refresh its snapshot for v0.2.0.
+- `find_impact` accepts `{"target":"$service:ping","depth":3,"context_lines":2}` or `{"target":"$service.flag","access":"write","include_unresolved":true}`. Check `summary.truncated_by`, leads and overrides separately.
+- `find_verb_path` accepts `{"from":"$service:run","to":"$service:ping"}`. It returns a shortest candidate chain in call order. Verify `summary.found` and `summary.hops`.
 - `find_verb_callers` accepts `{"target":"$string_utils:trim","include_unresolved":true}`.
 - `find_verb_dependencies` accepts `{"target":"#20:0","include_source":true}`.
 - `find_property_usage` accepts `{"target":"$widget.enabled","include_unresolved":true}`. Use `access` to select `read`, `write` or `clear`. By default it reports candidates for the defining property, including accesses through descendants. Unknown receivers are optional leads. Computed names and indirect clears can be missed.
