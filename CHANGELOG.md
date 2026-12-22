@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added `find_property_usage` and `find_verb_overrides` to every graph-enabled profile. Update the graph API first. Both use the existing SQLite snapshot and connection settings.
 - Optional [remote SQLite graph queries](README.md#optional-remote-code-graph) for status, callers, dependencies and object references. Configure an endpoint and graph API key with any profile.
 - `compare_objects` compares a pair of objects or one object with its primary parent. It reports inherited overrides, missing properties and unknown values. You can filter equal values, include permissions and owners, or omit values.
 - `verb_data_batch` and `object_data_batch` inspect up to 20 targets per request. Select source ranges, property names or local inventories, then follow page offsets for larger results. A failed target leaves the other results available.

@@ -4,6 +4,8 @@ const operations = new Map([
   ["code_graph_status", ["status", "Check the graph checkpoint time, parse errors and snapshot coverage."]],
   ["find_verb_callers", ["callers", "Find candidate callers of a verb. Unresolved matches are leads only."]],
   ["find_verb_dependencies", ["dependencies", "Find outgoing calls, property accesses and object references in one verb."]],
+  ["find_property_usage", ["property-usage", "Find property reads, writes and literal clear_property calls by definition, including inherited uses. Enable include_unresolved to trace unknown receivers."]],
+  ["find_verb_overrides", ["overrides", "Find descendant verb definitions matching a selector. Check permissions and dispatch on the live receiver."]],
   ["find_object_references", ["refs", "Find explicit references to an object or uses of one core symbol."]]
 ]);
 
@@ -12,6 +14,7 @@ function describe(name, [operation, purpose]) {
   const properties = status ? {} : {
     target: { type: "string", minLength: 1, maxLength: 256, description: operation === "refs"
       ? "#object includes resolved aliases. $symbol searches that spelling only."
+      : operation === "property-usage" ? "$symbol.property or #object.property. Inherited properties search the whole defining property."
       : "$symbol:verb, #object:verb, #object::waif_verb or a zero-based #object:index graph ID." },
     limit: { type: "integer", minimum: 1, maximum: 100, description: "Page size, default 25." },
     offset: { type: "integer", minimum: 0, maximum: 10000000 },
@@ -20,6 +23,10 @@ function describe(name, [operation, purpose]) {
   };
   if (operation === "callers") {
     properties.include_unresolved = { type: "boolean", description: "Also search matching selectors with unknown receivers." };
+  }
+  if (operation === "property-usage") {
+    properties.access = { type: "string", enum: ["read", "write", "clear"], description: "Omit for all access kinds." };
+    properties.include_unresolved = { type: "boolean", description: "Include matching property names on unresolved receivers as leads." };
   }
   return {
     name, description: purpose + " Read-only checkpoint data. Verify current MOO source before editing. Lines and slots are one-based.",

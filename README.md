@@ -59,6 +59,8 @@ Supply the base URL without `/v1`. You can use `MOO_CODE_GRAPH_API_KEY` instead 
 - `code_graph_status` returns snapshot freshness and coverage.
 - `find_verb_callers` accepts `{"target":"$string_utils:trim","include_unresolved":true}`.
 - `find_verb_dependencies` accepts `{"target":"#20:0","include_source":true}`.
+- `find_property_usage` accepts `{"target":"$widget.enabled","include_unresolved":true}`. Use `access` to select `read`, `write` or `clear`. By default it reports candidates for the defining property, including accesses through descendants. Unknown receivers are optional leads. Computed names and indirect clears can be missed.
+- `find_verb_overrides` accepts `{"target":"$widget:activate"}`. It searches descendants of the supplied object for local definitions matching that selector. A numeric graph ID searches all aliases of the slot. Verify the actual receiver, permissions and argument spec on the MOO.
 - `find_object_references` accepts `{"target":"$string_utils"}` or a numbered object.
 
 Use zero-based graph IDs for numeric verb targets. Lines and MOO slots are one-based. For another page pass `next_offset` as `offset` and `snapshot.exported_at` as `exported_at`. Stop at a null offset. Confirm the checkpoint time and verify live source before editing. Every client of a shared MCP process can use its graph key, including to read source lines. Only enable this for authorized clients.

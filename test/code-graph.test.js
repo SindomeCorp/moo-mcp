@@ -57,10 +57,15 @@ test("the registry calls only fixed graph routes, with authentication and no MOO
   t.after(() => api.close());
   const graph = await graphConfig({ ...env, MOO_CODE_GRAPH_URL: "http://127.0.0.1:" + api.address().port });
   const registry = await loadToolRegistry({ graph, context: { config: {}, mooSession: {}, logger: {} } });
-  assert.equal(registry.tools.length, 6);
+  assert.equal(registry.tools.length, 8);
   assert.equal((await registry.callTool(call("code_graph_status"))).isError, false);
   const args = { target: "#30:1", include_source: true, include_unresolved: true, limit: 4 };
   assert.equal((await registry.callTool(call("find_verb_callers", args))).isError, false);
+  const property = { target: "$sample.flag", access: "clear", include_unresolved: true };
+  assert.equal((await registry.callTool(call("find_property_usage", property))).isError, false);
+  assert.equal((await registry.callTool(call("find_verb_overrides", { target: "#30:notify" }))).isError, false);
+  assert.equal((await registry.callTool(call("find_property_usage", { ...property, access: "delete" }))).isError, true);
+  assert.equal((await registry.callTool(call("find_verb_overrides", args))).isError, true);
   for (const invalid of [{ url: "http://other" }, { limit: 0 }, { limit: 101 }, { offset: -1 }]) {
     assert.equal((await registry.callTool(call("find_verb_callers", { ...args, ...invalid }))).isError, true);
   }
@@ -70,10 +75,13 @@ test("the registry calls only fixed graph routes, with authentication and no MOO
     assert.ok(!JSON.stringify(result).includes(key));
   }
   assert.deepEqual(requests.map(r => [r.method, r.path]), [
-    ["GET", "/v1/status"], ["POST", "/v1/callers"], ["POST", "/v1/dependencies"], ["POST", "/v1/refs"]
+    ["GET", "/v1/status"], ["POST", "/v1/callers"], ["POST", "/v1/property-usage"],
+    ["POST", "/v1/overrides"], ["POST", "/v1/dependencies"], ["POST", "/v1/refs"]
   ]);
   assert.ok(requests.every(r => r.auth === "Bearer " + key));
   assert.deepEqual(JSON.parse(requests[1].text), args);
+  assert.deepEqual(JSON.parse(requests[2].text), property);
+  assert.deepEqual(JSON.parse(requests[3].text), { target: "#30:notify" });
 });
 
 test("upstream failures do not echo credentials or transport details", async () => {
