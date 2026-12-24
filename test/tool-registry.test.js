@@ -50,7 +50,7 @@ test('core catalog is generic; unavailable tools cannot be called', async () => 
 test('the Sindome example loads native batches, bugs, tracebacks and core', async () => {
   const ctx = context('{"ok":1,"bugs":[]}');
   const registry = await loadToolRegistry({ configPath: fileURLToPath(new URL('../config/sindome.tools.json.example', import.meta.url)), context: ctx });
-  assert.equal(registry.tools.length, 24);
+  assert.equal(registry.tools.length, 25);
   const result = await call(registry, 'bugs-json', { arg: 'open' });
   assert.equal(result.isError, false);
   assert.deepEqual(ctx.commands, ['@bugs-json open']);
@@ -144,11 +144,12 @@ test('combined profile pairs Sindome bug tools with portable inspection exactly 
 
   const lab = await loadToolRegistry({ configPath: profile('toaststunt-llm-lab'), context: ctx });
   assert.equal(lab.tools.length, 29);
+  await assert.rejects(call(lab, 'object-history-json', { arg: '#42' }), /Unknown tool/);
   assert.equal(payload(await call(lab, 'hello')).protocol, 1);
   await assert.rejects(call(lab, 'submit_bug'), /Unknown tool/);
 
   const sindome = await loadToolRegistry({ configPath: profile('sindome'), context: ctx });
-  assert.equal(sindome.tools.length, 24);
+  assert.equal(sindome.tools.length, 25);
   await assert.rejects(call(sindome, 'hello'), /Unknown tool/);
   await assert.rejects(call(sindome, 'verbs-json'), /Unknown tool/);
 
@@ -159,7 +160,7 @@ test('combined profile pairs Sindome bug tools with portable inspection exactly 
       "create_fixture", "add_fixture_objects", "register_fixture_objects", "inspect_fixture",
       "list_fixtures", "extend_fixture", "untrack_fixture_object", "cleanup_fixture"].sort());
   const expected = [...new Set([...names(lab), ...names(sindome)])].sort();
-  assert.equal(expected.length, 38);
+  assert.equal(expected.length, 39);
 
   const overlap = await configFile(t, { version: 1, includes: [profile('toaststunt-llm-lab'), profile('sindome')] });
   await assert.rejects(loadToolRegistry({ configPath: overlap, context: ctx }), /Duplicate tool name/);

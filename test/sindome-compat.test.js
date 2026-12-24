@@ -46,15 +46,57 @@ async function success(registry, name, args) {
 test("compatibility profile retains all 24 deployed input schemas and adds inspection, editing and fixture tools", async () => {
   const deployed = JSON.parse(await readFile(new URL("./fixtures/sindome-deployed-input-schemas.json", import.meta.url)));
   const registry = await loadToolRegistry({ configPath: profile("sindome-compat"), context: fixture() });
-  const { verb_data_batch, object_data_batch, compare_objects, prepare_verb_edit, save_verb_edit, ...original } =
+  const { "object-history-json": history, verb_data_batch, object_data_batch, compare_objects, prepare_verb_edit, save_verb_edit, ...original } =
     Object.fromEntries(registry.tools.filter(tool => !tool.name.includes("fixture")).map(tool => [tool.name, tool.inputSchema]));
   assert.deepEqual(original, deployed);
+  assert.deepEqual(history.required, ["arg"]);
   assert.deepEqual(prepare_verb_edit.required, ["target"]);
   assert.deepEqual(save_verb_edit.required, ["target", "body", "revision", "note"]);
   assert.equal(verb_data_batch.properties.include_vms.type, "boolean");
   assert.equal(compare_objects.properties.objects.maxItems, 2);
   assert.deepEqual(object_data_batch.required, ["objects"]);
   await assert.rejects(call(registry, "hello"), /Unknown tool/);
+});
+
+test("object history uses the native Sindome command, including in the combined profile", async () => {
+  const cursor = "9007199254740993";
+  const first = { ok: 1, object: "#42", records: [{ id: cursor, event_type: "reuse" }], next_after_id: cursor };
+  const last = { ...first, records: [{ id: "19", event_type: "recycle" }], next_after_id: "" };
+  for (const name of ["sindome", "sindome-compat", "combined"]) {
+    const context = fixture({
+      "@object-history-json #42": first,
+      ["@object-history-json #42 " + cursor]: last,
+      "@object-history-json #0": { ok: 1, object: "#0", records: [], next_after_id: "" }
+    });
+    const registry = await loadToolRegistry({ configPath: profile(name), context });
+    assert.deepEqual(await success(registry, "object-history-json", { arg: "#42" }), first);
+    assert.deepEqual(await success(registry, "object-history-json", { arg: "#42", after_id: cursor }), last);
+    assert.deepEqual((await success(registry, "object-history-json", { arg: "#0" })).records, []);
+    assert.equal(context.calls.length, 3);
+  }
+});
+
+test("object history rejects invalid input before sending and reports incomplete or wrong pages", async () => {
+  const context = fixture({
+    "@object-history-json #42": { ok: 0, error: "permission_denied" },
+    "@object-history-json #43": '{"ok":1,"records":[',
+    "@object-history-json #44": { ok: 1, object: "#45", records: [], next_after_id: "" },
+    "@object-history-json #45 9": { ok: 1, object: "#45", records: [{id: "9"}], next_after_id: "9" }
+  });
+  const registry = await loadToolRegistry({ configPath: profile("sindome"), context });
+  const lookup = args => call(registry, "object-history-json", args);
+  for (const args of [{}, {arg: "42"}, {arg: "#-1"}, {arg: "#2147483648"}, {arg: "#42\n"},
+    {arg: "#42", extra: true}, {arg: "#42", after_id: 7}, {arg: "#42", after_id: "9223372036854775808"},
+    {arg: "#42", after_id: "9 8"}]) {
+    assert.equal((await lookup(args)).isError, true);
+  }
+  assert.equal(context.calls.length, 0);
+  const denied = await lookup({ arg: "#42" });
+  assert.equal(denied.isError, true);
+  assert.equal(payload(denied).error, "permission_denied");
+  for (const args of [{arg: "#43"}, {arg: "#44"}, {arg: "#45", after_id: "9"}]) {
+    assert.match(payload(await lookup(args)).error, /inconsistent/);
+  }
 });
 
 test("compatibility profile preserves legacy routing and responses for the 13 tools", async () => {

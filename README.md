@@ -31,9 +31,9 @@ Set `moo-tools-config` in `.env` to one of the paths below. Start with **Basic**
 | --- | --- | --- |
 | [**Basic**](docs/default-commands.md) | Leave unset | Send MOO commands with `run_moo_command` and parse eval results with `run_moo_eval`. |
 | [**ToastStunt LLM Lab**](docs/toaststunt-llm-lab-commands.md) | `config/toaststunt-llm-lab.tools.json` | Read verb source, inspect and compare objects, and search the MOO. Requires the lab's `@mcp` feature. |
-| [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Review bugs and tracebacks, file reports, post comments and [inspect batches and compare objects](docs/batch-inspection.md) on a Sindome MOO. |
-| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 37 Sindome tools, including native single and batch inspection, verb source and search. |
-| **Combined** | `config/combined.tools.json` | Use portable [lab inspection](docs/toaststunt-llm-lab-commands.md) alongside the [Sindome bug and traceback tools](docs/sindome-commands.md) and [default tools](docs/default-commands.md). |
+| [**Sindome**](docs/sindome-commands.md) (optional) | `config/sindome.tools.json` | Read object history, review bugs and tracebacks, file reports, post comments and [inspect batches and compare objects](docs/batch-inspection.md) on a Sindome MOO. |
+| [**Sindome compatibility**](docs/sindome-compat-commands.md) | `config/sindome-compat.tools.json` | Use all 38 Sindome tools, including native single and batch inspection, verb source and search. |
+| **Combined** | `config/combined.tools.json` | Use portable [lab inspection](docs/toaststunt-llm-lab-commands.md) alongside the [Sindome history, bug and traceback tools](docs/sindome-commands.md) and [default tools](docs/default-commands.md). |
 
 All profiles except Basic include eight [fixture tools](docs/fixtures.md) for creating and cleaning up disposable test objects. Use the native DEV bot or an updated Lab feature.
 

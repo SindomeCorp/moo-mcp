@@ -52,10 +52,10 @@ test(`HTTP session errors, eval tracebacks, connection reuse and raw timeout beh
   const list=await rpc({jsonrpc:'2.0',id:4,method:'tools/list'},session);const tools=(await list.json()).result.tools;
   if (profile === 'sindome-compat') {
     const expected = JSON.parse(await readFile(new URL('./fixtures/sindome-deployed-input-schemas.json', import.meta.url)));
-    const { verb_data_batch, object_data_batch, compare_objects, prepare_verb_edit, save_verb_edit, ...original } =
+    const { "object-history-json": history, verb_data_batch, object_data_batch, compare_objects, prepare_verb_edit, save_verb_edit, ...original } =
       Object.fromEntries(tools.filter(tool => !tool.name.includes("fixture")).map(tool => [tool.name, tool.inputSchema]));
     assert.deepEqual(original, expected);
-    assert.ok(verb_data_batch && object_data_batch && compare_objects && prepare_verb_edit && save_verb_edit);
+    assert.ok(history && verb_data_batch && object_data_batch && compare_objects && prepare_verb_edit && save_verb_edit);
     const lookup = await rpc({jsonrpc:'2.0',id:'legacy-show',method:'tools/call',
       params:{name:'show-json',arguments:{arg:'$thing',property:'sample'}}},session);
     assert.equal(lookup.status,200);
@@ -63,7 +63,7 @@ test(`HTTP session errors, eval tracebacks, connection reuse and raw timeout beh
     assert.equal(result.isError,false);
     assert.deepEqual(JSON.parse(result.content[0].text),{object:'#42',value:42});
     assert.equal(inspectionCalls,1);
-  } else if (profile === 'sindome') assert.equal(tools.length,24);
+  } else if (profile === 'sindome') assert.equal(tools.length,25);
   else assert.deepEqual(tools.map(tool=>tool.name).sort(),['run_moo_command','run_moo_eval']);
   if (profile !== 'core') {
     const res = await rpc({jsonrpc:'2.0',id:'fixtures',method:'tools/call',params:{name:'list_fixtures',arguments:{}}},session);

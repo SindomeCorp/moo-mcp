@@ -4,11 +4,19 @@ See [disposable test fixtures](fixtures.md) for the eight lifecycle tools and se
 
 See [structured verb editing](verb-editing.md) for `prepare_verb_edit` and `save_verb_edit`, including creation, optional preview and recovery.
 
-Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This profile has 24 tools, including the two [default tools](default-commands.md), nine bug and traceback tools, two editing tools, eight fixture tools and the native [batch inspection tools](batch-inspection.md) `verb_data_batch`, `object_data_batch` and `compare_objects`. The [Sindome compatibility profile](sindome-compat-commands.md) includes all 24 and adds 13 native inspection and search tools. The combined profile uses the nine bug and traceback tools with the [portable lab profile](toaststunt-llm-lab-commands.md), for 38 total.
+Enable with `moo-tools-config=config/sindome.tools.json` in `.env`. This profile has 25 tools, including the two [default tools](default-commands.md), one history tool, nine bug and traceback tools, two editing tools, eight fixture tools and the native [batch inspection tools](batch-inspection.md) `verb_data_batch`, `object_data_batch` and `compare_objects`. The [Sindome compatibility profile](sindome-compat-commands.md) includes all 25 and adds 13 native inspection and search tools. The combined profile uses the ten Sindome history, bug and traceback tools with the [portable lab profile](toaststunt-llm-lab-commands.md), for 39 total.
 
 These tools require Sindome's server-side verbs, response formats, and an authorized development MOO bot account. They do not require the portable `@mcp` feature. See [Sindome account setup and operational notes](sindome.md). Profiles only expose client tools; they do not install MOO verbs.
 
 Examples below are JSON argument objects passed to the named MCP tool. Unknown arguments are rejected. ID fields are positive integers unless noted otherwise. Replace sample IDs with real bug or traceback IDs.
+
+## Read object history
+
+Use `object-history-json` with `{"arg":"#12345"}`. This native command requires a Sindome staff programmer bot. It reads the shared history for a numbered object, even if that number has since been recycled. The combined profile uses the same native command. The standalone Lab profile does not include it.
+
+The bot runs `@object-history-json #12345` and returns up to 25 chronological records. For a nonempty `next_after_id`, repeat with the same object and `{"arg":"#12345","after_id":"238"}`, substituting the returned string. Keep IDs as strings. Stop at an empty cursor. Records are ordered by event time, then ID. Never increment a cursor or infer time from ID order.
+
+Each record has an ID, precise `event_at`, display `ctime`, event type, actor number and recorded `identity`. Direct recreation also includes `previous`. Empty history means no events were recorded. Failed lookups return MCP errors.
 
 ## Read bugs and tracebacks
 

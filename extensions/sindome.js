@@ -358,6 +358,19 @@ function validatePositiveInteger(value, fieldName) {
 export function createTools({ config, mooSession, logger: baseLogger }) {
   const tools = [
     {
+      name: "object-history-json",
+      description: "Read one Sindome object history page, oldest first, even for recycled numbers. Pass next_after_id as after_id until empty. IDs are decimal strings.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          arg: { type: "string", pattern: "^#[0-9]{1,10}$", description: "Object number including #, e.g. #12345." },
+          after_id: { type: "string", pattern: "^[1-9][0-9]{0,18}$", description: "Continuation ID from this object's previous page." }
+        },
+        required: ["arg"],
+        additionalProperties: false
+      }
+    },
+    {
       "name": "vb-json",
       "description": "Runs @vb-json <id|last> to fetch bug details and returns the parsed JSON object.",
       "inputSchema": {
@@ -535,6 +548,31 @@ export function createTools({ config, mooSession, logger: baseLogger }) {
       context.toolName = request.params.name;
     }
     const requestId = commandContext.getStore()?.requestId ?? randomUUID();
+
+    if (request.params.name === "object-history-json") {
+      const { arg, after_id } = request.params.arguments;
+      const number = Number(arg.slice(1));
+      if (number > 2147483647 || (after_id && BigInt(after_id) > 9223372036854775807n)) {
+        throw new RangeError("Object number or record ID out of range.");
+      }
+
+      await mooSession.ensureConnectedAndLoggedIn();
+      const command = "@object-history-json " + arg + (after_id ? " " + after_id : "");
+      const captured = await mooSession.runCommandCaptureUntilIdle(
+        command, config.idleCaptureMs, config.firstResponseTimeoutMs
+      );
+      const page = parseJsonObjectOutput(captured.output);
+      if (page?.ok === 0 && typeof page.error === "string") {
+        return { isError: true, content: [{ type: "text", text: JSON.stringify(page) }] };
+      }
+      if (page?.ok !== 1 || page.object !== "#" + number || !Array.isArray(page.records) ||
+          typeof page.next_after_id !== "string" ||
+          (page.next_after_id && (!/^[1-9][0-9]{0,18}$/.test(page.next_after_id) ||
+            page.next_after_id !== page.records.at(-1)?.id || page.next_after_id === after_id))) {
+        throw new Error("Missing or inconsistent object history page.");
+      }
+      return { isError: false, content: [{ type: "text", text: JSON.stringify(page) }] };
+    }
 
     if (request.params.name === "vb-json") {
       let arg;

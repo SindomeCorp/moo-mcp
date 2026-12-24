@@ -4,6 +4,8 @@
 
 ### Added
 
+- `object-history-json` reads paged object lifecycle events through the existing Sindome extension. It requires the native bot command.
+
 - Eight [fixture tools](docs/fixtures.md) manage creation, inspection, registration, extensions and cleanup on the native DEV bot and the portable Lab feature. Inspection, batch and fixture requests share a correlated response reader.
 
 - Added [structured verb editing](docs/verb-editing.md) to the Sindome, compatibility, Lab and combined profiles. `prepare_verb_edit` reads a live revision and optionally previews a diff. `save_verb_edit` checks for changes, supports creation through `@verb`, drives native `@program` and verifies readback. The session holds the queue throughout the dialog and retires interrupted connections without replaying writes.

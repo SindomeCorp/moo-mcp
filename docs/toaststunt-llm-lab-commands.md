@@ -4,7 +4,7 @@ See [disposable test fixtures](fixtures.md) for the eight lifecycle tools and se
 
 See [structured verb editing](verb-editing.md) for `prepare_verb_edit` and `save_verb_edit`, including creation, optional preview and recovery.
 
-Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 27 tools to the two [default tools](default-commands.md), for 29 total. The same 27 tools are included in `config/combined.tools.json`, alongside the nine [Sindome bug and traceback tools](sindome-commands.md), for 38 total.
+Enable with `moo-tools-config=config/toaststunt-llm-lab.tools.json` in `.env`. This adds 27 tools to the two [default tools](default-commands.md), for 29 total. The same 27 tools are included in `config/combined.tools.json`, alongside the ten [Sindome history, bug and traceback tools](sindome-commands.md), for 39 total.
 
 The account must have version 1 of the lab's `@mcp` feature attached. See the [lab setup guide](toaststunt-llm-lab.md). Call `hello` first to identify the feature and its supported operations. This profile uses the portable feature; the similarly named [Sindome compatibility tools](sindome-compat-commands.md) use different arguments and responses.
 
